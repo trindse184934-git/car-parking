@@ -167,15 +167,23 @@ def test_deploy_sync_replaces_stale_aws_references_from_environment(db, monkeypa
     monkeypatch.setattr(settings, "S3_BUCKET", "current-workshop-bucket")
     monkeypatch.setattr(settings, "COGNITO_ENABLED", False)
     monkeypatch.setattr(settings, "COGNITO_USER_POOL_ID", "ap-southeast-1_current")
-    monkeypatch.setattr(settings, "DATABASE_HOST", "current-rds.example.com")
+    monkeypatch.setattr(settings, "DATABASE_SECRET_ARN", None)
+    monkeypatch.setattr(settings, "DATABASE_HOST", None)
 
-    sync_aws_runtime_settings(db)
+    sync_aws_runtime_settings(
+        db,
+        overrides={
+            "database_secret_arn": "arn:aws:secretsmanager:ap-southeast-1:123:secret:rds",
+            "database_host": "current-rds.example.com",
+        },
+    )
     values = load_aws_storage_settings(db)
 
     assert values["storage_provider"] == "local"
     assert values["s3_bucket"] == "current-workshop-bucket"
     assert values["cognito_enabled"] is False
     assert values["cognito_user_pool_id"] == "ap-southeast-1_current"
+    assert values["database_secret_arn"].startswith("arn:aws:secretsmanager")
     assert values["database_host"] == "current-rds.example.com"
 
 

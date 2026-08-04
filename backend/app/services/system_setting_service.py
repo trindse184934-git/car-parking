@@ -44,12 +44,20 @@ def load_aws_storage_settings(db: Session) -> dict[str, str | int | bool | None]
     return values
 
 
-def sync_aws_runtime_settings(db: Session) -> dict[str, str | int | bool | None]:
+def sync_aws_runtime_settings(
+    db: Session,
+    *,
+    overrides: dict[str, str | int | bool | None] | None = None,
+) -> dict[str, str | int | bool | None]:
     """Replace persisted AWS references with this process's environment values."""
     values = {
         key: getattr(settings, attribute)
         for key, attribute in AWS_RUNTIME_KEYS.items()
     }
+    for key, value in (overrides or {}).items():
+        if key not in AWS_RUNTIME_KEYS:
+            raise ValueError(f"Unsupported AWS runtime setting: {key}")
+        values[key] = value
     for key, value in values.items():
         record = db.query(SystemSetting).filter(SystemSetting.key == key).first()
         if not record:
