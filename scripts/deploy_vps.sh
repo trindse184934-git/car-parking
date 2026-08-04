@@ -164,7 +164,7 @@ if [[ "${SEED_DEMO}" =~ ^[Yy]$ ]]; then
   compose exec -T \
     -e "SEED_ADMIN_PASSWORD=${SEED_ADMIN_PASSWORD}" \
     -e "SEED_USER_PASSWORD=${SEED_USER_PASSWORD}" \
-    api python scripts/seed_workshop.py
+    api python -m scripts.seed_workshop
 fi
 
 log "Building static frontend with Node.js 24"

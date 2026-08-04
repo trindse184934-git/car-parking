@@ -11,7 +11,7 @@ docker compose --env-file .env.aws.local -f docker-compose.yml -f docker-compose
 
 docker compose --env-file .env.aws.local -f docker-compose.yml -f docker-compose.aws.yml ps
 
-docker compose --env-file .env.aws.local -f docker-compose.yml -f docker-compose.aws.yml exec -e SEED_ADMIN_PASSWORD=AdminWorkshop2026! -e SEED_USER_PASSWORD=UserWorkshop2026! api python scripts/seed_workshop.py
+docker compose --env-file .env.aws.local -f docker-compose.yml -f docker-compose.aws.yml exec -e SEED_ADMIN_PASSWORD=AdminWorkshop2026! -e SEED_USER_PASSWORD=UserWorkshop2026! api python -m scripts.seed_workshop
 
 
 Terminal 2 — Frontend
