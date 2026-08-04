@@ -16,7 +16,12 @@ from app.services.admin_service import (
     reject_session_review,
     get_revenue,
 )
-from app.services.system_setting_service import load_aws_storage_settings, save_aws_service_settings, save_aws_storage_settings
+from app.services.system_setting_service import (
+    load_aws_storage_settings,
+    save_aws_service_settings,
+    save_aws_storage_settings,
+    sync_aws_runtime_settings,
+)
 
 
 def test_dashboard_returns_slot_session_review_and_revenue_metrics(db):
@@ -151,6 +156,27 @@ def test_admin_can_persist_non_secret_aws_service_references(db, monkeypatch):
     assert values["ai_function_name"] == "SmartParking-SlotOccupancy"
     assert values["database_proxy_host"] == "parking.proxy.example"
     assert db.query(AuditLog).filter(AuditLog.action == "AWS_SERVICE_SETTINGS_UPDATED").count() == 1
+
+
+def test_deploy_sync_replaces_stale_aws_references_from_environment(db, monkeypatch):
+    from app.models.system_setting import SystemSetting
+
+    db.add(SystemSetting(key="s3_bucket", value="stale-bucket"))
+    db.commit()
+    monkeypatch.setattr(settings, "STORAGE_PROVIDER", "local")
+    monkeypatch.setattr(settings, "S3_BUCKET", "current-workshop-bucket")
+    monkeypatch.setattr(settings, "COGNITO_ENABLED", False)
+    monkeypatch.setattr(settings, "COGNITO_USER_POOL_ID", "ap-southeast-1_current")
+    monkeypatch.setattr(settings, "DATABASE_HOST", "current-rds.example.com")
+
+    sync_aws_runtime_settings(db)
+    values = load_aws_storage_settings(db)
+
+    assert values["storage_provider"] == "local"
+    assert values["s3_bucket"] == "current-workshop-bucket"
+    assert values["cognito_enabled"] is False
+    assert values["cognito_user_pool_id"] == "ap-southeast-1_current"
+    assert values["database_host"] == "current-rds.example.com"
 
 
 def test_revenue_breakdown_includes_refunds_and_additional_amounts(db):

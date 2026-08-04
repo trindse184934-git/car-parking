@@ -3,7 +3,8 @@ set -Eeuo pipefail
 
 # One-command deployment for the Smart Parking project on an Ubuntu VPS.
 # This deploys FastAPI + PostgreSQL with Docker Compose and the static Next.js
-# frontend with Nginx. It does not use MongoDB, Redis, Yarn, PM2, RDS or S3.
+# frontend with Nginx. AWS resource references are shown in the admin page,
+# while PostgreSQL, image storage and authentication remain local by default.
 
 log() { printf '\n[deploy] %s\n' "$*"; }
 warn() { printf '\n[deploy][warning] %s\n' "$*" >&2; }
@@ -27,6 +28,20 @@ REPO_URL="${REPO_URL:-$DEFAULT_REPO}"
 API_DOMAIN="api.carparking.fun"
 WEB_DOMAIN="carparking.fun"
 WWW_DOMAIN="www.carparking.fun"
+
+# Non-secret outputs from the deployed AWS workshop stacks. These values make
+# the admin configuration page useful immediately after deployment. They do
+# not grant AWS access and may be overridden when running this script.
+AWS_REGION="${AWS_REGION:-ap-southeast-1}"
+S3_BUCKET="${S3_BUCKET:-smartparkingworkshopservices-parkingimagesda083f93-oab2iw2eckts}"
+COGNITO_USER_POOL_ID="${COGNITO_USER_POOL_ID:-ap-southeast-1_n0bIm4dMQ}"
+COGNITO_APP_CLIENT_ID="${COGNITO_APP_CLIENT_ID:-14fp40vpuv76780dr94njte645}"
+AI_FUNCTION_NAME="${AI_FUNCTION_NAME:-SmartParkingWorkshopServi-SlotOccupancyAiFunctionF-Akymky0FFUYt}"
+DATABASE_SECRET_ARN="${DATABASE_SECRET_ARN:-arn:aws:secretsmanager:ap-southeast-1:039293892409:secret:smart-parking/workshop/rds-MbozTa}"
+DATABASE_HOST="${DATABASE_HOST:-smart-parking-workshop-db.cd62osgmoyub.ap-southeast-1.rds.amazonaws.com}"
+DATABASE_PROXY_HOST="${DATABASE_PROXY_HOST:-}"
+AWS_DATABASE_NAME="${AWS_DATABASE_NAME:-smart_parking}"
+AWS_DATABASE_PORT="${AWS_DATABASE_PORT:-5432}"
 
 read -r -p "SSH port [22]: " SSH_PORT
 SSH_PORT="${SSH_PORT:-22}"
@@ -92,6 +107,18 @@ POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
 POSTGRES_DB=${POSTGRES_DB}
 SECRET_KEY=${SECRET_KEY}
 CORS_ORIGINS=https://${WEB_DOMAIN},https://${WWW_DOMAIN}
+STORAGE_PROVIDER=local
+AWS_REGION=${AWS_REGION}
+S3_BUCKET=${S3_BUCKET}
+COGNITO_ENABLED=false
+COGNITO_USER_POOL_ID=${COGNITO_USER_POOL_ID}
+COGNITO_APP_CLIENT_ID=${COGNITO_APP_CLIENT_ID}
+AI_FUNCTION_NAME=${AI_FUNCTION_NAME}
+DATABASE_SECRET_ARN=${DATABASE_SECRET_ARN}
+DATABASE_HOST=${DATABASE_HOST}
+DATABASE_PROXY_HOST=${DATABASE_PROXY_HOST}
+AWS_DATABASE_NAME=${AWS_DATABASE_NAME}
+AWS_DATABASE_PORT=${AWS_DATABASE_PORT}
 EOF
 chmod 600 "${ENV_FILE}"
 
@@ -116,8 +143,19 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       SECRET_KEY: ${SECRET_KEY}
       CORS_ORIGINS: ${CORS_ORIGINS}
-      STORAGE_PROVIDER: local
-      COGNITO_ENABLED: "false"
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER}
+      AWS_DEFAULT_REGION: ${AWS_REGION}
+      AWS_REGION: ${AWS_REGION}
+      S3_BUCKET: ${S3_BUCKET}
+      COGNITO_ENABLED: ${COGNITO_ENABLED}
+      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID}
+      COGNITO_APP_CLIENT_ID: ${COGNITO_APP_CLIENT_ID}
+      AI_FUNCTION_NAME: ${AI_FUNCTION_NAME}
+      DATABASE_SECRET_ARN: ${DATABASE_SECRET_ARN}
+      DATABASE_HOST: ${DATABASE_HOST}
+      DATABASE_PROXY_HOST: ${DATABASE_PROXY_HOST}
+      DATABASE_NAME: ${AWS_DATABASE_NAME}
+      DATABASE_PORT: ${AWS_DATABASE_PORT}
       DISABLE_MODEL_SOURCE_CHECK: "True"
     ports: !override
       - "127.0.0.1:8000:8000"
@@ -140,6 +178,9 @@ compose up -d --build
 
 log "Applying database migrations"
 compose exec -T api alembic upgrade head
+
+log "Synchronizing non-secret AWS configuration"
+compose exec -T api python -m scripts.sync_aws_settings
 
 log "Checking backend health"
 api_ready=0

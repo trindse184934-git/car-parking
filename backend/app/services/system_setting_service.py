@@ -44,6 +44,23 @@ def load_aws_storage_settings(db: Session) -> dict[str, str | int | bool | None]
     return values
 
 
+def sync_aws_runtime_settings(db: Session) -> dict[str, str | int | bool | None]:
+    """Replace persisted AWS references with this process's environment values."""
+    values = {
+        key: getattr(settings, attribute)
+        for key, attribute in AWS_RUNTIME_KEYS.items()
+    }
+    for key, value in values.items():
+        record = db.query(SystemSetting).filter(SystemSetting.key == key).first()
+        if not record:
+            record = SystemSetting(key=key)
+            db.add(record)
+        record.value = str(value).lower() if isinstance(value, bool) else (str(value) if value is not None else None)
+        record.updated_by = None
+    db.commit()
+    return values
+
+
 def save_aws_storage_settings(
     db: Session,
     *,
