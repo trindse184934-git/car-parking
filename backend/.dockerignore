@@ -1,0 +1,6 @@
+.git
+.pytest_cache
+.testdeps
+__pycache__
+*.pyc
+static/qr_codes

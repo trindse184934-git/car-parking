@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.aws-local
+    depends_on: !reset {}
+    ports: !override
+      - "8001:8000"
+    environment:
+      DATABASE_URL: ${RDS_DATABASE_URL}
+      AWS_PROFILE: car-parking-deployer
+      AWS_DEFAULT_REGION: ap-southeast-1
+      AWS_REGION: ap-southeast-1
+      STORAGE_PROVIDER: s3
+      S3_BUCKET: smartparkingworkshopservices-parkingimagesda083f93-oab2iw2eckts
+      COGNITO_ENABLED: "false"
+      COGNITO_USER_POOL_ID: ap-southeast-1_n0bIm4dMQ
+      COGNITO_APP_CLIENT_ID: 14fp40vpuv76780dr94njte645
+      AI_FUNCTION_NAME: SmartParkingWorkshopServi-SlotOccupancyAiFunctionF-Akymky0FFUYt
+    volumes:
+      - ${USERPROFILE}/.aws:/root/.aws:ro

@@ -1,0 +1,41 @@
+# Secrets and machine-specific environment
+.env
+.env.*
+!.env.example
+!**/.env.example
+.aws/
+*.pem
+*.key
+*.p12
+
+# Generated local data
+backend/static/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.tmp_*.ps1
+
+# AWS CDK generated output
+infra/cdk.out*/
+infra/*-outputs.json
+
+# Tool and test caches
+.cache/
+.docker-desktop-data/
+**/.pytest_cache/
+.coverage
+htmlcov/
+
+# Frontend dependencies and generated build output
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/coverage/
+frontend/*.tsbuildinfo
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

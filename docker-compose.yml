@@ -1,0 +1,52 @@
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: smart-parking-db
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: smart_parking
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    restart: always
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d smart_parking"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/smart_parking
+      SECRET_KEY: change-this-local-demo-secret
+      STORAGE_PROVIDER: local
+      DISABLE_MODEL_SOURCE_CHECK: "True"
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - parking_static:/app/static
+      - parking_paddle:/root/.paddlex
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+
+volumes:
+  postgres_data:
+  parking_static:
+  parking_paddle:

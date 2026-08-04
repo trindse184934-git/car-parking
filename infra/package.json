@@ -1,0 +1,12 @@
+{
+  "name": "smart-parking-workshop-infra",
+  "private": true,
+  "scripts": {
+    "synth": "cdk synth",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy"
+  },
+  "devDependencies": {
+    "aws-cdk": "2.1133.0"
+  }
+}

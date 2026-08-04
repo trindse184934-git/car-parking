@@ -1,0 +1,28 @@
+# Python virtual environment
+venv/
+.testdeps/
+static/qrcodes/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+
+# Database
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+
+# AI models
+*.pt
+*.pth

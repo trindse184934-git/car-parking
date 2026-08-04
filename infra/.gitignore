@@ -1,0 +1,5 @@
+.venv/
+.deps/
+node_modules/
+cdk.out/
+__pycache__/
