@@ -8,6 +8,9 @@ RUN pip install --no-cache-dir -r requirements.lambda.txt
 # Local vehicle-occupancy provider. Plate numbers are entered manually after
 # the gate photo is captured.
 COPY requirements.local-ai.txt .
+RUN pip install --no-cache-dir \
+    --index-url https://download.pytorch.org/whl/cpu \
+    torch torchvision
 RUN pip install --no-cache-dir -r requirements.local-ai.txt
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libgomp1 libgl1 libglib2.0-0 \

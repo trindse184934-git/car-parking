@@ -19,7 +19,7 @@ source /etc/os-release
 [[ "${ID:-}" == "ubuntu" ]] || die "This script supports Ubuntu only."
 
 DEPLOY_DIR="${DEPLOY_DIR:-/opt/car-parking}"
-DEFAULT_REPO="https://github.com/nkhanh463/Car-Parking.git"
+DEFAULT_REPO="https://github.com/trindse184934-git/car-parking.git"
 
 read -r -p "Repository URL [${DEFAULT_REPO}]: " REPO_URL
 REPO_URL="${REPO_URL:-$DEFAULT_REPO}"
